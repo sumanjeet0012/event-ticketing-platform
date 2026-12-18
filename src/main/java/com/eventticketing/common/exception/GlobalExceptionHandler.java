@@ -11,6 +11,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -92,6 +93,22 @@ public class GlobalExceptionHandler {
                 status.getReasonPhrase(),
                 "MALFORMED_REQUEST",
                 "Malformed JSON request body",
+                request.getRequestURI()
+        );
+        return ResponseEntity.status(status).body(body);
+    }
+
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleNoResourceFound(
+            NoResourceFoundException ex,
+            HttpServletRequest request
+    ) {
+        HttpStatus status = HttpStatus.NOT_FOUND;
+        ApiErrorResponse body = ApiErrorResponse.of(
+                status.value(),
+                status.getReasonPhrase(),
+                "RESOURCE_NOT_FOUND",
+                ex.getMessage(),
                 request.getRequestURI()
         );
         return ResponseEntity.status(status).body(body);
